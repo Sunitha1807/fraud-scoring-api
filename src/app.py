@@ -14,7 +14,14 @@ state: dict = {}
 async def lifespan(app: FastAPI):
     if not BUNDLE_PATH.exists():
         raise RuntimeError(f"Model bundle not found at {BUNDLE_PATH}. Run `python -m src.explain` first.")
-    state["bundle"] = joblib.load(BUNDLE_PATH)
+    bundle = joblib.load(BUNDLE_PATH)
+
+    # Use single-threaded execution on single-row requests to avoid thread-pool overhead
+    clf = bundle["pipeline"].named_steps["clf"]
+    if hasattr(clf, "n_jobs"):
+        clf.n_jobs = 1
+
+    state["bundle"] = bundle
     yield
     state.clear()
 
@@ -59,7 +66,7 @@ def health_check():
     }
 
 @app.post("/score", response_model=ScoreResponse)
-def score_transaction(tx: TransactionRequest):
+def score_transaction(tx: TransactionRequest, explain: bool = False):
     bundle = state.get("bundle")
     if not bundle:
         raise HTTPException(status_code=503, detail="Model bundle not loaded")
@@ -83,8 +90,11 @@ def score_transaction(tx: TransactionRequest):
     else:
         decision = "approve"
 
-    # 3. Extract top 3 SHAP risk reasons
-    top_reasons = get_top_risk_reasons(tx_df, pipeline, explainer, top_k=3)
+    # 3. Compute top 3 SHAP risk reasons for flagged transactions (or when explain=True)
+    if decision != "approve" or explain:
+        top_reasons = get_top_risk_reasons(tx_df, pipeline, explainer, top_k=3)
+    else:
+        top_reasons = []
 
     return ScoreResponse(
         fraud_probability=round(prob, 6),

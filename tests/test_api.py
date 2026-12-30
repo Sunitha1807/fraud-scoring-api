@@ -26,9 +26,9 @@ def test_health_endpoint(client):
     assert "model_name" in body
     assert body["val_pr_auc"] > 0.5
 
-# 2. Valid standard transaction scoring & response schema
-def test_score_valid_transaction(client):
-    res = client.post("/score", json=make_valid_payload())
+# 2. Valid standard transaction scoring & SHAP explanation schema
+def test_score_valid_transaction_with_explain(client):
+    res = client.post("/score?explain=true", json=make_valid_payload())
     assert res.status_code == 200
     body = res.json()
 
@@ -81,7 +81,7 @@ def test_extreme_outliers(client):
     outlier_overrides["Amount"] = 250000.0
     outlier_overrides["Time"] = 172799.0
 
-    res = client.post("/score", json=make_valid_payload(**outlier_overrides))
+    res = client.post("/score?explain=true", json=make_valid_payload(**outlier_overrides))
     assert res.status_code == 200
     body = res.json()
     assert 0.0 <= body["fraud_probability"] <= 1.0
