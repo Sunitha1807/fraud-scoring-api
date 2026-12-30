@@ -26,3 +26,17 @@
 | XGBoost (Optuna) | **0.8068** | **0.8933** | **6.711 ms** |
 
 **Best Model Overall:** `XGBoost (Optuna-tuned)` (PR-AUC = `0.8068`)
+
+---
+
+## Run 3: Cost-Based Threshold Optimization (2026-12-30)
+- **Selected Model:** `Random Forest (Baseline)` (Val PR-AUC = `0.8216`)
+- **Cost Assumptions:** Missed Fraud = `100% of Tx Amount` | Manual/OTP Review FP = `$10.00` | Hard Block FP = `$25.00` | Review Catch Rate = `85%`
+- **Optimal Decision Policy:** `APPROVE` (`< 0.475`) | `REVIEW` (`0.475 – 0.575`) | `BLOCK` (`>= 0.575`)
+
+| Policy | Fraud Loss ($) | FP Ops/Friction Cost ($) | Total Dollar Cost ($) | Frauds Blocked / Reviewed / Missed |
+| :--- | :---: | :---: | :---: | :---: |
+| Naive Cutoff (`0.50` single threshold) | $2,638.27 | $125.00 | **$2,763.27** | 57 / 0 / 18 |
+| **Optimized 3-Tier Policy** | **$2,639.93** | **$65.00** | **$2,704.93** | **54 / 3 / 18** |
+
+**Estimated Validation Savings vs. Naive 0.50 Cutoff:** **$58.34**
