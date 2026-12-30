@@ -12,3 +12,17 @@
 | Random Forest (balanced) | `balanced` | **0.8216** | **0.8933** |
 
 **Best Baseline:** `Random Forest (balanced)` (PR-AUC = `0.8216`)
+
+---
+
+## Run 2: Optuna-Tuned Gradient Boosting (2026-12-30)
+- **Tuning:** Optuna TPE Sampler (`20` trials per model, maximizing validation PR-AUC)
+- **Latency Benchmark:** Average single-transaction `predict_proba` time over 200 runs
+
+| Model | PR-AUC (Val) | Recall @ 1% FPR (Val) | Single-Tx Latency (ms) |
+| :--- | :---: | :---: | :---: |
+| Random Forest (Baseline) | 0.8216 | 0.8933 | 51.142 ms |
+| LightGBM (Optuna) | **0.8045** | **0.8800** | **2.773 ms** |
+| XGBoost (Optuna) | **0.8068** | **0.8933** | **6.711 ms** |
+
+**Best Model Overall:** `XGBoost (Optuna-tuned)` (PR-AUC = `0.8068`)
